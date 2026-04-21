@@ -13,7 +13,7 @@ function App() {
       
       <Navbar onSearch={setSearchTerm} />
 
-      <main className="flex-grow max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8">
+      <main className="grow max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8">
         <section className="mb-12 text-center flex flex-col items-center">
           <h2 className="text-4xl md:text-6xl font-black text-charcoal-900 mb-4 tracking-tighter">
             Community <span className="text-baltic-600">Notice Board</span>

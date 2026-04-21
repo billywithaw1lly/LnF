@@ -5,7 +5,6 @@ const Footer = () => {
     <footer className="bg-oak-950 text-oak-200 py-12 px-6 mt-16">
       <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-10 items-center">
         
-        {/* Brand Section */}
         <div className="space-y-4">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 bg-baltic-500 rounded-lg flex items-center justify-center">
@@ -18,7 +17,6 @@ const Footer = () => {
           </p>
         </div>
 
-        {/* Quick Links */}
         <div className="flex flex-col gap-2 text-sm font-medium">
           <h4 className="text-oak-100 font-bold mb-2 uppercase tracking-widest text-xs">Navigation</h4>
           <a href="#" className="hover:text-baltic-400 transition-colors">Notice Board</a>
@@ -26,7 +24,6 @@ const Footer = () => {
           <a href="#" className="hover:text-baltic-400 transition-colors">Privacy Policy</a>
         </div>
 
-        {/* Credits */}
         <div className="md:text-right">
           <p className="text-xs text-oak-500 uppercase tracking-widest font-bold">Developed By</p>
           <p className="text-lg font-black text-white italic">Priyanshu Pratik</p>

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { client, databases, APPWRITE_CONFIG } from '../lib/appwrite';
 import { Query } from 'appwrite';
 import ItemCard from './ItemCard';
@@ -7,18 +7,18 @@ const NoticeBoard = ({ searchTerm, activeTab }) => {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
 
+  const isMounted = useRef(true);
+
   const fetchItems = async () => {
+    if (!isMounted.current) return;
     setLoading(true);
     try {
       const queries = [Query.orderDesc('$createdAt')];
 
       if (activeTab === 'lost') {
-        // Only show items currently lost
         queries.push(Query.equal('status', 'Lost'));
       } else {
-        // Show claimed items from the last 15 days
         queries.push(Query.equal('status', 'Claimed'));
-        
         const fifteenDaysAgo = new Date();
         fifteenDaysAgo.setDate(fifteenDaysAgo.getDate() - 15);
         queries.push(Query.greaterThanEqual('$createdAt', fifteenDaysAgo.toISOString()));
@@ -33,25 +33,33 @@ const NoticeBoard = ({ searchTerm, activeTab }) => {
         APPWRITE_CONFIG.collectionId,
         queries
       );
-      setItems(response.documents);
+
+      if (isMounted.current) {
+        setItems(response.documents);
+      }
     } catch (error) {
       console.error("Error fetching items:", error);
     } finally {
-      setLoading(false);
+      if (isMounted.current) {
+        setLoading(false);
+      }
     }
   };
 
   useEffect(() => {
+    isMounted.current = true;
+
     const delayDebounceFn = setTimeout(() => {
       fetchItems();
     }, 300);
 
     const unsubscribe = client.subscribe(
-      `databases.${APPWRITE_CONFIG.dbId}.collections.${APPWRITE_CONFIG.collectionId}.documents`, 
+      `databases.${APPWRITE_CONFIG.dbId}.collections.${APPWRITE_CONFIG.collectionId}.documents`,
       () => fetchItems()
     );
 
     return () => {
+      isMounted.current = false;
       clearTimeout(delayDebounceFn);
       unsubscribe();
     };
@@ -62,7 +70,7 @@ const NoticeBoard = ({ searchTerm, activeTab }) => {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
       {items.length > 0 ? (
-        items.map(item => <ItemCard key={item.$id} item={item} />)
+        items.map(item => <ItemCard key={item.$id} item={item} onRefresh={fetchItems} />)
       ) : (
         <div className="col-span-full py-20 text-center bg-white rounded-3xl border-2 border-dashed border-oak-100">
           <p className="text-charcoal-500 font-bold">No items found in this category.</p>
