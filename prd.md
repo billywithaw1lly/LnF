@@ -1,277 +1,250 @@
 # Lost & Found — Digital Notice Board
-### Product Requirements Document (PRD) · v1.0
+
+### Product Requirements Document (PRD) · v2.0
 
 ---
 
 | | |
 |---|---|
-| **Project Name** | Lost & Found Digital Notice Board |
-| **Version** | v1.0 |
-| **Status** | Draft — Awaiting Review |
-| **Created** | April 2025 |
-| **Platform** | Web Application (Appwrite Backend) |
+| **Project Name** | LnF Portal — Lost & Found Digital Notice Board |
+| **Version** | v2.0 |
+| **Status** | Implemented |
+| **Updated** | April 2026 |
+| **Platform** | Single-Page Web Application (React + Appwrite) |
+| **Developer** | Priyanshu Pratik |
 
 ---
 
 ## 1. Product Overview
 
-The Lost & Found Digital Notice Board is a web-based platform that enables users to report, discover, and claim lost items in a shared community space (e.g. a campus, office, or residential complex). It replaces physical notice boards with a dynamic, searchable, and real-time digital experience backed by Appwrite as the database and storage layer.
+LnF Portal is a single-page web application that lets students in a shared community space (campus, hostel, office) report lost items and claim found ones. There is no traditional routing — the entire experience lives on one page, with a sticky report form on the left and a live notice board on the right.
+
+The backend is entirely handled by **Appwrite Cloud** — no custom server. All database reads/writes and file storage go through the Appwrite Web SDK directly from the browser.
 
 ### Problem Statement
 
-> Physical lost-and-found boards are inefficient — items go unnoticed, notices fade, and there is no structured way to search or claim items. A digital solution with real-time updates and image support dramatically increases the chance of reuniting owners with their belongings.
-
-### Goals & Success Metrics
-
-| Goal | Description | Target |
-|------|-------------|--------|
-| Discoverability | Users can find their lost item quickly | Search response < 500ms |
-| Reporting ease | Submitting a lost item takes under 2 minutes | Avg. form completion < 2 min |
-| Claim accuracy | Claimed items are removed from the board instantly | Status update latency < 1s |
-| Image support | Visual context helps identification | Upload success rate > 99% |
-| Mobile-friendly | Works on phones and tablets | Mobile usability score > 90/100 |
+Physical lost-and-found boards are inefficient — notices fade, items go unnoticed, and there is no structured way to search or claim anything. LnF replaces this with a real-time digital board backed by Appwrite's live subscriptions, so the board updates the moment a new item is posted or claimed — for every user, without a page refresh.
 
 ---
 
-## 2. Scope
-
-- Item Reporting Form (create lost item entry)
-- Public Notice Board (grid view of all lost items)
-- Live Search with Appwrite database queries
-- Claim Button to update item status
-- Optional image upload per item
-- Appwrite database & storage integration
-
----
-
-## 3. Feature Specifications
-
-### 3.1 Report Item Form
-
-Allows any user to submit a lost item entry. On submission, the record is written to the Appwrite database with a default status of `Lost`.
-
-#### Form Fields
-
-| Field | Description | Type | Required |
-|-------|-------------|------|----------|
-| Item Name | Short descriptive name of the item | Text input | Yes |
-| Location Found | Where the item was found / last seen | Text input | Yes |
-| Contact Email | Email address for the finder/reporter | Email input | Yes |
-| Image | Optional photo of the item | File upload (image) | No |
-
-#### Acceptance Criteria
-
-- All required fields must be validated before submission.
-- Contact Email field must follow a valid email format.
-- Image uploads must be limited to JPG, PNG, WEBP and a maximum of 5 MB.
-- On successful submission, the item immediately appears on the board with `status = "Lost"`.
-- A success toast/notification is shown to the user after submission.
-- Form resets to empty after successful submission.
-
----
-
-### 3.2 The Notice Board
-
-Displays all items with a status of `Lost` in a responsive grid layout. Each card surfaces the essential information and the Claim action.
-
-#### Card Contents
-
-- Item image (or a placeholder icon if none was uploaded)
-- Item Name (prominent)
-- Location Found
-- Contact Email
-- Date reported
-- Status badge (`Lost` — yellow · `Claimed` — green)
-- Claim Button (visible only on `Lost` items)
-
-#### Acceptance Criteria
-
-- Board fetches only items with `status = "Lost"` on initial load.
-- Grid is responsive: 1 column on mobile, 2 on tablet, 3 on desktop.
-- Empty state message shown when no items exist.
-- Items are sorted by most recently reported first.
-
----
-
-### 3.3 Search API
-
-Provides real-time filtering of the board based on keyword input. Queries are sent to Appwrite and results replace the current board view.
-
-#### Behaviour
-
-- Search bar is prominently placed above the board grid.
-- Debounce of 300ms is applied so queries are not fired on every keystroke.
-- Query uses Appwrite's full-text or `contains` search on the `item_name` field.
-- Results are limited to items with `status = "Lost"`.
-- When the search bar is cleared, the full board is restored.
-- "No results found" empty state is shown for zero matches.
-
-#### Example Flow
-
-```
-User types "Keys"
-  → 300ms debounce fires
-  → App queries Appwrite: item_name contains "Keys" AND status = "Lost"
-  → Board re-renders showing only matching cards
-```
-
----
-
-### 3.4 Claim Button
-
-Each `Lost` item card includes a Claim button. Clicking it updates the item record in Appwrite from `Lost` to `Claimed` and immediately removes the card from the main board view.
-
-#### Acceptance Criteria
-
-- Claim button is visible only on items with `status = "Lost"`.
-- On click, a confirmation prompt is shown: *"Are you sure you want to claim this item?"*
-- On confirmation, the Appwrite document is updated: `status → "Claimed"`.
-- The card is removed from the board view within 1 second of the database update.
-- If the update fails, an error toast is shown and the card remains.
-- The action is irreversible from the UI (no undo).
-
----
-
-## 4. Routes
-
-### Frontend Routes
-
-| Route | Page | Description |
-|-------|------|-------------|
-| `/` | Home / Notice Board | Displays the full grid of all `Lost` items with search bar |
-| `/report` | Report Item Form | Form to submit a new lost item |
-| `/item/:id` | Item Detail | Full detail view of a single item card |
-
-### API Routes (Appwrite Backend)
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `GET` | `/items` | Fetch all items with `status = "Lost"` |
-| `GET` | `/items?search=<query>` | Fetch filtered items matching the search keyword |
-| `GET` | `/items/:id` | Fetch a single item by ID |
-| `POST` | `/items` | Create a new lost item entry |
-| `PATCH` | `/items/:id/claim` | Update item status from `Lost` → `Claimed` |
-| `POST` | `/items/:id/image` | Upload an image and attach URL to the item record |
-
-> **Note:** All routes are handled via the Appwrite SDK on the client side. There is no custom REST server — the above represents logical operations mapped to Appwrite Database and Storage calls.
-
----
-
-## 5. Data Model
-
-**Appwrite Collection:** `lost_items`
-
-| Field | Description | Type | Required |
-|-------|-------------|------|----------|
-| `item_id` | Auto-generated unique identifier | String (auto) | Yes |
-| `item_name` | Name of the lost item | String | Yes |
-| `location_found` | Location where item was found | String | Yes |
-| `contact_email` | Reporter's email address | String (email) | Yes |
-| `image_url` | Appwrite Storage file URL | String (nullable) | No |
-| `status` | Current item status | Enum: `Lost` \| `Claimed` | Yes |
-| `created_at` | Timestamp of report creation | DateTime (auto) | Yes |
-
----
-
-## 6. User Flows
-
-### 6.1 Reporting a Lost Item
-
-1. User opens the app and navigates to `/report`.
-2. User fills in Item Name, Location Found, and Contact Email.
-3. User optionally uploads an image.
-4. User submits the form.
-5. App creates a new document in Appwrite with `status = "Lost"`.
-6. User is redirected to `/` and sees the new card on the board.
-
-### 6.2 Searching for an Item
-
-1. User types a keyword into the search bar on `/`.
-2. After 300ms, app queries Appwrite database.
-3. Board updates to show only matching `Lost` items.
-4. User clears the search bar to see all items again.
-
-### 6.3 Claiming an Item
-
-1. User locates their item card on the board at `/`.
-2. User clicks the **Claim** button on the card.
-3. Confirmation dialog is displayed.
-4. User confirms, triggering an Appwrite document update.
-5. Card disappears from the board view.
-
----
-
-## 7. Technical Specifications
+## 2. Architecture
 
 ### Stack
 
-| Layer | Technology |
-|-------|-----------|
-| Frontend | React.js / Next.js |
-| Backend / DB | Appwrite (Database, Storage, API) |
-| Styling | Tailwind CSS |
-| State Management | React `useState` / `useEffect` |
-| Hosting | Vercel / Netlify |
+| Layer | Technology | Version |
+|---|---|---|
+| Frontend Framework | React | 19 |
+| Build Tool | Vite | 8 |
+| Styling | Tailwind CSS | 4 |
+| Backend / DB / Storage | Appwrite Cloud | SDK v24 |
+| Formatting | Prettier | 3 |
 
-### Appwrite Integration Notes
+### Single-Page Layout
 
-- Use Appwrite Web SDK for all database and storage operations.
-- Database queries must use Appwrite `Query` helpers (not raw SQL).
-- File uploads go to an Appwrite Storage bucket; store the returned file URL in the item document.
-- `status = "Lost"` filter must be applied on every board fetch.
-- Index the `item_name` field in Appwrite for efficient search queries.
+The app has **no router**. Everything renders on a single page (`/`) with this layout:
 
----
+```
+┌─────────────────────────────────────────────────────┐
+│  Navbar (sticky, logo + search bar)                 │
+├───────────────────┬─────────────────────────────────┤
+│                   │  Tab: LOST ITEMS | REUNITED      │
+│   ReportForm      │                                  │
+│   (sticky,        │  NoticeBoard                     │
+│    col-span-4)    │  (live grid, col-span-8)         │
+│                   │                                  │
+├───────────────────┴─────────────────────────────────┤
+│  Footer                                             │
+└─────────────────────────────────────────────────────┘
+```
 
-## 8. Non-Functional Requirements
-
-| Requirement | Description | Target |
-|-------------|-------------|--------|
-| Performance | Board initial load time | < 2s |
-| Search latency | Time from query to results | < 500ms |
-| Availability | App uptime | > 99.5% |
-| Mobile Support | Responsive down to 375px width | All modern browsers |
-| Image size limit | Max upload per image | 5 MB |
-| Accessibility | WCAG 2.1 AA compliance | Level AA |
-
----
-
-## 9. Milestones & Timeline
-
-| Milestone | Description | Due |
-|-----------|-------------|-----|
-| M1 — Setup | Appwrite project, collections, and storage bucket configured | Week 1 |
-| M2 — Report Form | Form UI + Appwrite document creation working | Week 2 |
-| M3 — Board | Grid view fetching and displaying `Lost` items | Week 2 |
-| M4 — Search | Search bar with Appwrite query integration | Week 3 |
-| M5 — Claim | Claim button + status update + board refresh | Week 3 |
-| M6 — QA | End-to-end testing, bug fixes, responsive checks | Week 4 |
-| M7 — Deploy | Production deployment and final review | Week 4 |
+On mobile, the layout stacks vertically (form on top, board below).
 
 ---
 
-## 10. Risks & Mitigations
+## 3. Features
 
-| Risk | Description | Mitigation |
-|------|-------------|------------|
-| No auth | Anyone can claim any item without verification | Phase 2: add email OTP or login |
-| Image abuse | Large or inappropriate images uploaded | Enforce 5 MB limit + type validation |
-| Search performance | Slow queries on large datasets | Add Appwrite index on `item_name` field |
-| Duplicate claims | Multiple users click Claim simultaneously | Optimistic UI + Appwrite atomic update |
+### 3.1 Report Item Form (`ReportForm.jsx`)
+
+Sticky sidebar form that lets any user post a lost item. On submit it first uploads the image to Appwrite Storage, then creates a document in the database. If the database write fails after a successful upload, the orphaned image is automatically deleted (cleanup on failure).
+
+#### Fields
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| Item Name | Text | Yes | e.g. "Blue Nike Bottle" |
+| Location Lost | Text | Yes | e.g. "Lab 3" or "Canteen" |
+| Description | Textarea | No | Specific marks or details |
+| Contact Number | Tel | Yes | Phone number for the reporter |
+| Photo Reference | File (image/*) | Yes | Uploaded to Appwrite Storage |
+
+#### Behaviour
+
+- All required fields validated before submission.
+- Photo is required (enforced via `required` attribute on the file input).
+- On success: alert shown, form resets, `activeTab` switches back to `'lost'` via the `onUploadSuccess` callback.
+- On failure: if image already uploaded, it is deleted before showing the error. No orphaned files.
+- Submit button shows `"Uploading..."` and is disabled during the async operation.
 
 ---
 
-## 11. Glossary
+### 3.2 Notice Board (`NoticeBoard.jsx`)
 
-| Term | Definition |
-|------|------------|
-| **Lost** | Default status assigned to all newly reported items |
-| **Claimed** | Status assigned when an owner confirms an item is theirs |
-| **Notice Board** | The main grid view displaying all active (`Lost`) items |
-| **Appwrite** | Open-source backend-as-a-service used for DB and file storage |
-| **Debounce** | A technique to delay query execution until the user stops typing |
-| **PRD** | Product Requirements Document — this document |
+Responsive grid that renders all items filtered by the active tab and search term. Uses Appwrite Realtime subscriptions — the board refreshes automatically whenever any document in the collection changes, for all connected users simultaneously.
+
+#### Tabs
+
+| Tab | Filter | Extra Filter |
+|---|---|---|
+| **LOST ITEMS** | `status = "Lost"` | — |
+| **REUNITED (Last 15d)** | `status = "Claimed"` | `$createdAt >= 15 days ago` |
+
+#### Search
+
+- Search input lives in the `Navbar` and passes the term down via props.
+- A **300ms debounce** is applied inside `NoticeBoard` before firing the Appwrite query.
+- Queries use `Query.contains('itemName', searchTerm)` — filtered server-side.
+- Clearing the search restores the full board.
+
+#### Real-time Sync
+
+- `client.subscribe(...)` watches the entire collection for any document event.
+- Any create, update, or delete triggers a `fetchItems()` re-fetch.
+- Subscription is cleaned up on component unmount.
+
+#### Grid Responsiveness
+
+| Breakpoint | Columns |
+|---|---|
+| Mobile | 1 |
+| Small (sm) | 2 |
+| Large (lg) | 3 |
 
 ---
 
-*End of Document — Lost & Found Digital Notice Board PRD v1.0*
+### 3.3 Item Card (`ItemCard.jsx`)
+
+Each card in the grid. Shows the item image, status badge, name, location, and description. Behaviour differs by status:
+
+- **Lost** → shows a **"Claim Item"** button that opens the `ClaimModal`.
+- **Claimed (Reunited)** → shows a "Reunited With" panel displaying the `claimedBy` enrollment number. No claim button.
+
+Image handling: Falls back to `/default.png` if `image_url` is empty or the image fails to load (via `onError`).
+
+---
+
+### 3.4 Claim Modal (`ClaimModal.jsx`)
+
+A full-screen modal with a backdrop blur. The claim flow is **two-step** to prevent accidental or unauthorized claims:
+
+**Step 1 — Enrollment Verification**
+- User enters their enrollment number (e.g. `0801EE221001`).
+- Validated against a `validateEnrollment()` function imported from `lib/validation.js`.
+- If invalid, an inline error is shown and the user cannot proceed.
+- On valid input: contact details are revealed.
+
+**Step 2 — Contact Reveal & Confirm**
+- The owner's phone number is shown in a card with a **copy-to-clipboard** button.
+- A high-visibility warning instructs the user to physically retrieve the item *before* confirming.
+- **"CONFIRM ITEM RETURNED"** button updates the Appwrite document: `status → "Claimed"`, `claimedBy → enrollment`.
+- On success: modal closes, `onClaimSuccess` triggers a board refresh.
+- On failure: alert shown, card remains on board, modal stays open.
+
+---
+
+### 3.5 Navbar (`Navbar.jsx`)
+
+Sticky top bar (`z-50`) with a frosted glass effect (`backdrop-blur-md`). Contains:
+- Logo image (`/logo.png`)
+- Search input that calls `onSearch(value)` on every keystroke (debounce is handled downstream in `NoticeBoard`)
+
+---
+
+### 3.6 Footer (`Footer.jsx`)
+
+Dark footer with three columns: brand description, navigation links (currently `href="#"`), and developer credit. Displays current year dynamically.
+
+---
+
+## 4. Data Model
+
+**Appwrite Collection:** `lost_items`
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `itemName` | String | Yes | Indexed for search |
+| `locationLost` | String | Yes | |
+| `description` | String | No | |
+| `contactNumber` | String | Yes | Phone number |
+| `status` | Enum: `Lost` / `Claimed` | Yes | Default: `"Lost"` |
+| `image_url` | String | Yes | Full Appwrite Storage view URL |
+| `claimedBy` | String | No | Enrollment number, set on claim |
+| `$id` | String (auto) | — | Appwrite document ID |
+| `$createdAt` | DateTime (auto) | — | Used for sorting and 15-day filter |
+
+> Index `itemName` in Appwrite for `Query.contains()` to work efficiently.
+
+---
+
+## 5. Appwrite Integration
+
+### Services Used
+
+| Service | Purpose |
+|---|---|
+| **Databases** | Store and query lost item documents |
+| **Storage** | Store item photos |
+| **Realtime** | Live board updates via `client.subscribe()` |
+
+### Image URL Construction
+
+After a file upload, the view URL is manually constructed:
+```
+{endpoint}/storage/buckets/{bucketId}/files/{fileId}/view?project={projectId}
+```
+This URL is stored in `image_url` on the document.
+
+### Environment Configuration (`lib/appwrite.js`)
+
+The app expects the following config to be exported from `lib/appwrite.js`:
+
+```js
+export const APPWRITE_CONFIG = {
+  endpoint,     // e.g. https://cloud.appwrite.io/v1
+  projectId,
+  dbId,
+  collectionId,
+  bucketId,
+};
+```
+
+These values should be sourced from environment variables prefixed with `VITE_`.
+
+---
+
+## 6. Non-Functional Requirements
+
+| Requirement | Target |
+|---|---|
+| Initial board load | < 2s |
+| Search response (debounced) | < 500ms after 300ms delay |
+| Real-time update latency | < 1s (Appwrite Realtime) |
+| Mobile support | Responsive down to 375px |
+| Image upload limit | 5 MB (enforced in Appwrite bucket settings) |
+| Orphaned file cleanup | Automatic on DB write failure |
+
+---
+
+## 7. Known Gaps & Future Work
+
+| Gap | Description | Suggested Fix |
+|---|---|---|
+| No authentication | Anyone can post or claim any item | Add Appwrite Auth (email OTP or OAuth) |
+| No input sanitization | Description/name fields have no max-length | Add `maxLength` attributes + server-side rules |
+| Footer links are dead | Nav links point to `#` | Add anchor scroll or page sections |
+| No pagination | All items loaded in one query | Add Appwrite cursor-based pagination |
+| Enrollment validation is client-side only | `validateEnrollment` runs in the browser | Mirror validation in Appwrite functions |
+| No admin panel | No way to delete spam posts | Build a protected admin view |
+
+---
+
+*End of Document — LnF Portal PRD v2.0*
