@@ -1,0 +1,68 @@
+@import "tailwindcss";
+
+@theme {
+  /* Charcoal Brown */
+  --color-charcoal-50: #f1f5f0;
+  --color-charcoal-100: #e4eae1;
+  --color-charcoal-200: #c9d5c3;
+  --color-charcoal-300: #aec0a5;
+  --color-charcoal-400: #93ab87;
+  --color-charcoal-500: #789669;
+  --color-charcoal-600: #607854;
+  --color-charcoal-700: #485a3f;
+  --color-charcoal-800: #303c2a;
+  --color-charcoal-900: #181e15;
+  --color-charcoal-950: #11150f;
+
+  /* Yale Blue */
+  --color-yale-50: #e8f6fd;
+  --color-yale-100: #d1eefa;
+  --color-yale-200: #a2ddf6;
+  --color-yale-300: #74ccf1;
+  --color-yale-400: #45baed;
+  --color-yale-500: #17a9e8;
+  --color-yale-600: #1287ba;
+  --color-yale-700: #0e668b;
+  --color-yale-800: #09445d;
+  --color-yale-900: #05222e;
+  --color-yale-950: #031820;
+
+  /* Baltic Blue */
+  --color-baltic-50: #e8f3fc;
+  --color-baltic-100: #d2e6f9;
+  --color-baltic-200: #a4cdf4;
+  --color-baltic-300: #77b4ee;
+  --color-baltic-400: #499ce9;
+  --color-baltic-500: #1c83e3;
+  --color-baltic-600: #1669b6;
+  --color-baltic-700: #114e88;
+  --color-baltic-800: #0b345b;
+  --color-baltic-900: #061a2d;
+  --color-baltic-950: #041220;
+
+  /* Pale Oak */
+  --color-oak-50: #f5f2ef;
+  --color-oak-100: #ece5df;
+  --color-oak-200: #d9ccbf;
+  --color-oak-300: #c6b29f;
+  --color-oak-400: #b39880;
+  --color-oak-500: #9f7e60;
+  --color-oak-600: #80654d;
+  --color-oak-700: #604c39;
+  --color-oak-800: #403326;
+  --color-oak-900: #201913;
+  --color-oak-950: #16120d;
+
+  /* Almond Silk */
+  --color-almond-50: #f6f1ee;
+  --color-almond-100: #ede2de;
+  --color-almond-200: #dbc6bd;
+  --color-almond-300: #c9a99c;
+  --color-almond-400: #b88d7a;
+  --color-almond-500: #a67059;
+  --color-almond-600: #855a47;
+  --color-almond-700: #634336;
+  --color-almond-800: #422d24;
+  --color-almond-900: #211612;
+  --color-almond-950: #17100c;
+}
